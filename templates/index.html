@@ -1,0 +1,660 @@
+{% extends "base.html" %}
+{% block title %}Início – Crime Insights AI{% endblock %}
+{% block content %}
+
+<style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-header: #020617;
+      --bg-card: #020617;
+      --border-soft: #1f2937;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top left, #1e293b 0, #020617 40%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      animation: fadeInBody 0.6s ease-out;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HEADER / NAV */
+    header {
+      background: var(--bg-header);
+      padding: 14px 36px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background-color: rgba(2, 6, 23, 0.92);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary);
+      animation: pulseLogo 2.2s infinite ease-out;
+    }
+
+    @keyframes pulseLogo {
+      0%   { box-shadow: 0 0 0 0 rgba(59,130,246,0.4); }
+      70%  { box-shadow: 0 0 0 10px rgba(59,130,246,0); }
+      100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title span:first-child {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .brand-title span:last-child {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+    }
+
+    .nav-links li a {
+      position: relative;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 0;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-links li a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .nav-links li a:hover {
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .nav-links li a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links li a.active {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .nav-links li a.active::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #111827;
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid #1f2937;
+    }
+
+    .btn-nav {
+      background: transparent;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 6px 12px;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-nav.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-nav:hover {
+      background: #1f2937;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.8);
+    }
+
+    .btn-nav.primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 10px 24px rgba(37,99,235,0.45);
+    }
+
+    /* HAMBURGER (para mobile) */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-toggle span {
+      width: 20px;
+      height: 2px;
+      background: var(--text-main);
+      border-radius: 999px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    @media (max-width: 800px) {
+      nav {
+        display: none;
+      }
+
+      header {
+        padding: 12px 16px;
+      }
+
+      .nav-toggle {
+        display: flex;
+      }
+
+      .nav-open nav {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 54px;
+        right: 0;
+        background: rgba(2,6,23,0.98);
+        padding: 12px 16px;
+        border-left: 1px solid var(--border-soft);
+        border-bottom: 1px solid var(--border-soft);
+        gap: 14px;
+        width: 100%;
+      }
+
+      .nav-open .nav-links {
+        flex-direction: column;
+      }
+
+      .nav-open .nav-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .container {
+      padding: 40px 24px 32px;
+      max-width: 960px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 40px;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-title {
+      font-size: 28px;
+      margin-bottom: 10px;
+      color: #f9fafb;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      max-width: 520px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+      font-size: 11px;
+    }
+
+    .badge-soft {
+      background: rgba(15,23,42,0.85);
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid #1f2937;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: white;
+      border-radius: 8px;
+      padding: 10px 18px;
+      border: none;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(37,99,235,0.35);
+      transform: translateY(0);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-main:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(37,99,235,0.5);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 9px 16px;
+      border: 1px dashed #374151;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15,23,42,0.9);
+      border-color: #4b5563;
+      transform: translateY(-1px);
+    }
+
+    .hero-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hero-right {
+      background: rgba(15,23,42,0.9);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid rgba(31,41,55,0.9);
+      box-shadow: 0 18px 48px rgba(15,23,42,0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(56,189,248,0.12), transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-right h3 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+    }
+
+    .hero-right p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      background: #020617;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid #111827;
+      font-size: 11px;
+    }
+
+    .metric-label {
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .metric-tag {
+      font-size: 10px;
+      color: #22c55e;
+    }
+
+    /* SEÇÃO DE FUNÇÕES */
+    .section {
+      margin-top: 20px;
+      padding: 18px 18px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(31,41,55,0.8);
+      background: rgba(15,23,42,0.85);
+      animation: fadeInBody 0.8s ease-out;
+    }
+
+    .section h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #f1f5f9;
+    }
+
+    .section p {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .section ul {
+      list-style: none;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .section ul li {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(59,130,246,0.7);
+    }
+
+    footer {
+      margin-top: 28px;
+      padding: 16px 0 18px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      border-top: 1px solid #020617;
+    }
+
+  </style>
+
+<header id="mainHeader">
+  <div class="brand">
+    <div class="brand-logo">10</div>
+    <div class="brand-title">
+      <span>Crime Insights AI</span>
+      <span>Análise Criminal • 10º BC</span>
+    </div>
+  </div>
+
+  <div class="nav-toggle" id="navToggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <nav>
+    <ul class="nav-links">
+      <li><a href="/" class="active">Início</a></li>
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="#upload-info">Upload</a></li>
+      <li><a href="#relatorios">Relatórios</a></li>
+      <li><a href="#agente-ia">Agente IA</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="pill">10º Batalhão de Caçadores</span>
+      <a href="/auth/login" class="btn-nav primary">Entrar</a>
+    </div>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <h1 class="hero-title">Inteligência criminal ao alcance do comando.</h1>
+      <p class="hero-sub">
+        O <strong>Crime Insights AI</strong> consolida os dados de todas as Cias,
+        compara períodos, projeta cenários e entrega insights táticos em segundos,
+        apoiando o planejamento operacional e a tomada de decisão no 10º Batalhão.
+      </p>
+
+      <div class="hero-badges">
+        <span class="badge-soft">📊 Comparação mês a mês / ano a ano</span>
+        <span class="badge-soft">🧠 Agente de IA estatístico</span>
+        <span class="badge-soft">📍 Unidades: 1ª à 6ª CIA + FT</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/dashboard" class="btn-main">
+          📊 Abrir Dashboard Operacional
+        </a>
+        <a href="#upload-info" class="btn-ghost">
+          ⬆️ Como enviar planilhas
+        </a>
+      </div>
+
+      <p class="hero-hint">
+        Dica: faça o upload das planilhas do mês corrente e do ano anterior para habilitar
+        comparações como <strong>jan/2025 × jan/2024</strong>, com projeção do ano vigente.
+      </p>
+    </div>
+
+    <aside class="hero-right">
+      <h3>Visão rápida (exemplo)</h3>
+      <p>
+        Exemplo de como o sistema resume um mês de análise com foco em estatísticas, variação
+        percentual e projeção anual.
+      </p>
+
+      <div class="hero-metrics">
+        <div class="metric">
+          <div class="metric-label">Total no mês</div>
+          <div class="metric-value">128</div>
+          <div class="metric-tag">+12% vs. ano anterior</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Unidade crítica</div>
+          <div class="metric-value">3ª CIA</div>
+          <div class="metric-tag">38 ocorrências</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Crime dominante</div>
+          <div class="metric-value">Roubo outros</div>
+          <div class="metric-tag">39% do total</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Projeção anual</div>
+          <div class="metric-value">1.520</div>
+          <div class="metric-tag">base média mensal</div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- FUNÇÕES PRINCIPAIS -->
+  <section class="section">
+    <h2>Funções principais do Crime Insights AI</h2>
+    <p>
+      O sistema foi desenhado para refletir a rotina de análise criminal do 10º BC, com foco em
+      <strong>clareza, padronização e rapidez</strong>.
+    </p>
+    <ul>
+      <li><span class="bullet"></span> Consolidação de dados por unidade (1ª à 6ª CIA e FT).</li>
+      <li><span class="bullet"></span> Estatísticas por tipo de crime, mês e ano.</li>
+      <li><span class="bullet"></span> Comparação com o mesmo mês do ano anterior.</li>
+      <li><span class="bullet"></span> Comparação com o mês anterior no próprio ano.</li>
+      <li><span class="bullet"></span> Projeção anual com base na média mensal.</li>
+      <li><span class="bullet"></span> Relatórios em PDF padronizados para reuniões de avaliação.</li>
+      <li><span class="bullet"></span> Dashboard com série temporal, ranking de unidades e mapa de calor.</li>
+    </ul>
+  </section>
+
+  <!-- UPLOAD -->
+  <section id="upload-info" class="section">
+    <h2>Upload das planilhas de criminalidade</h2>
+    <p>
+      O upload é realizado via rota protegida no sistema, garantindo que apenas usuários autenticados
+      incluam ou atualizem dados. O formato básico da planilha é:
+    </p>
+    <ul>
+      <li><span class="bullet"></span> Coluna <strong>Data</strong> (YYYY-MM-DD).</li>
+      <li><span class="bullet"></span> Coluna <strong>Unidade</strong> (1ª CIA, 2ª CIA, ..., 6ª CIA, FT).</li>
+      <li><span class="bullet"></span> Uma coluna para cada tipo de crime (Roubo outros, Furto de veículo, etc.).</li>
+    </ul>
+    <p>
+      Após o login, utilize os endpoints ou ferramentas (Postman, Insomnia) para enviar a planilha para:
+      <code>POST /upload</code> com o campo <code>file</code>. Em seguida, o dashboard já poderá consumir os dados.
+    </p>
+  </section>
+
+  <!-- RELATÓRIOS -->
+  <section id="relatorios" class="section">
+    <h2>Relatórios mensais em PDF</h2>
+    <p>
+      Para cada mês, o sistema gera um relatório consolidado, com resumo geral, estatísticas por unidade,
+      por tipo de crime, e comparações com o ano anterior e com o mês anterior do mesmo ano.
+    </p>
+    <p>
+      Exemplo de URL (ajuste mês/ano conforme necessário):
+    </p>
+    <p><code>/relatorio_pdf?mes=1&ano=2025</code></p>
+    <p>
+      O arquivo é salvo na pasta <code>relatorios/</code> do sistema e enviado diretamente para download
+      pelo navegador.
+    </p>
+  </section>
+
+  <!-- AGENTE IA -->
+  <section id="agente-ia" class="section">
+    <h2>Agente de IA – Analista Criminal Virtual</h2>
+    <p>
+      O agente do <strong>Crime Insights AI</strong> interpreta os dados da tabela <code>crime_records</code> e responde
+      em linguagem natural, sempre indicando:
+    </p>
+    <ul>
+      <li><span class="bullet"></span> Período analisado (mês/ano) e filtros (unidade, crime).</li>
+      <li><span class="bullet"></span> Totais, crime mais recorrente e unidade crítica.</li>
+      <li><span class="bullet"></span> Variação em relação ao mesmo mês do ano anterior.</li>
+      <li><span class="bullet"></span> Variação em relação ao mês anterior no ano vigente.</li>
+      <li><span class="bullet"></span> Projeção anual de ocorrências.</li>
+    </ul>
+    <p>
+      A API de análise direta está disponível em:
+      <code>/analise?mes=MM&ano=YYYY&unidade=&crime=</code>, retornando um texto pronto para uso em relatórios
+      e briefings do comando.
+    </p>
+  </section>
+
+</div>
+
+<footer>
+  Crime Insights AI – 10º Batalhão de Caçadores • 2025
+</footer>
+
+<script>
+  // Toggle do menu em telas pequenas
+  const header = document.getElementById("mainHeader");
+  const toggle = document.getElementById("navToggle");
+
+  toggle.addEventListener("click", () => {
+    header.classList.toggle("nav-open");
+  });
+</script>
+
+{% endblock %}
+

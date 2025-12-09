@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Crime Insights AI{% endblock %}
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e5e7eb;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    padding: 24px 32px 48px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .filters label {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    color: #9ca3af;
+  }
+
+  .filters input,
+  .filters select {
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid #4b5563;
+    background: #020617;
+    color: #e5e7eb;
+    min-width: 120px;
+  }
+
+  .filters button {
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: none;
+    background: #3b82f6;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filters button:hover {
+    background: #2563eb;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: #020617;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid #1f2937;
+  }
+
+  .card h3 {
+    margin-top: 0;
+    font-size: 14px;
+    color: #9ca3af;
+  }
+
+  .card .value {
+    font-size: 22px;
+    font-weight: bold;
+    margin: 4px 0;
+  }
+
+  .card .subtitle {
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: #020617;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid #1f2937;
+  }
+
+  .panel h2 {
+    margin-top: 0;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid #1f2937;
+  }
+
+  th {
+    color: #9ca3af;
+    font-weight: 500;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #1f2937;
+    color: #e5e7eb;
+  }
+
+  /* Heatmap */
+  .heatmap {
+    overflow-x: auto;
+  }
+
+  .heatmap table {
+    min-width: 500px;
+  }
+
+  .heatmap td {
+    text-align: center;
+    position: relative;
+  }
+
+  .heatmap-cell {
+    display: inline-block;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    min-width: 32px;
+  }
+
+  .footer-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+</style>
+
+<div class="container">
+  <!-- FILTROS -->
+  <form id="filtro" class="filters">
+    <label>
+      Ano
+      <input type="number" name="ano" id="ano" value="2025" />
+    </label>
+    <label>
+      Unidade
+      <select name="unidade" id="unidade">
+        <option value="">Todas</option>
+        <option value="1ª CIA">1ª CIA</option>
+        <option value="2ª CIA">2ª CIA</option>
+        <option value="3ª CIA">3ª CIA</option>
+        <option value="4ª CIA">4ª CIA</option>
+        <option value="5ª CIA">5ª CIA</option>
+        <option value="6ª CIA">6ª CIA</option>
+        <option value="FT">FT</option>
+      </select>
+    </label>
+    <label>
+      Tipo de crime
+      <select name="crime" id="crime">
+        <option value="">Todos</option>
+        <option value="Roubo outros">Roubo outros</option>
+        <option value="Roubo de veículo">Roubo de veículo</option>
+        <option value="Furto outros">Furto outros</option>
+        <option value="Furto de veículo">Furto de veículo</option>
+        <option value="Latrocínio">Latrocínio</option>
+        <option value="Homicídio">Homicídio</option>
+        <option value="Roubo a carga">Roubo a carga</option>
+        <option value="Roubo a banco">Roubo a banco</option>
+        <option value="Suicídio">Suicídio</option>
+      </select>
+    </label>
+    <button type="submit">Atualizar visão</button>
+  </form>
+
+  <!-- CARDS RESUMO -->
+  <div class="cards">
+    <div class="card">
+      <h3>Total no ano</h3>
+      <div class="value" id="cardTotalAno">–</div>
+      <div class="subtitle">Soma de todas as unidades / crimes</div>
+    </div>
+    <div class="card">
+      <h3>Unidade mais crítica</h3>
+      <div class="value" id="cardUnidadeCritica">–</div>
+      <div class="subtitle">Com maior número de ocorrências no ano</div>
+    </div>
+    <div class="card">
+      <h3>Mês mais crítico</h3>
+      <div class="value" id="cardMesCritico">–</div>
+      <div class="subtitle">Mês com maior volume de registros</div>
+    </div>
+  </div>
+
+  <!-- GRÁFICO + RANKING -->
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Série mensal – total de ocorrências</h2>
+      <canvas id="chartMeses" width="600" height="240"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Ranking de unidades (ano)</h2>
+      <table id="tabelaRanking">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Unidade</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="panel">
+    <h2>Mapa de calor – Unidade x Tipo de Crime</h2>
+    <div class="heatmap">
+      <table id="tabelaHeatmap">
+        <!-- preenchido via JS -->
+      </table>
+    </div>
+    <div class="footer-hint">
+      Intensidade de cor indica maior volume de ocorrências em cada cruzamento (unidade x tipo de crime).
+    </div>
+  </div>
+</div>
+
+<script>
+  let chartMeses = null;
+
+  function corHeatmap(valor, maxValor) {
+    if (maxValor === 0) return "rgba(15,23,42,0.9)";
+    const intensidade = valor / maxValor; // 0–1
+    // escala simples azul -> ciano
+    const g = Math.round(82 + intensidade * 120);  // 82–202
+    const b = Math.round(246);                      // fixo
+    return `rgba(37, ${g}, ${b}, ${0.15 + intensidade * 0.6})`;
+  }
+
+  function atualizarDashboard(dados) {
+    // 1) Cards
+    const serie = dados.serie_mensal_total || {};
+    const ranking = dados.ranking_unidades || {};
+    const heatmap = dados.heatmap_unidade_crime || {};
+
+    const totalAno = Object.values(serie).reduce((a, b) => a + b, 0);
+    document.getElementById("cardTotalAno").textContent = totalAno;
+
+    // unidade mais crítica
+    let unidadeCritica = "–";
+    let maxUnidade = -1;
+    Object.entries(ranking).forEach(([u, val]) => {
+      if (val > maxUnidade) {
+        maxUnidade = val;
+        unidadeCritica = `${u} (${val})`;
+      }
+    });
+    document.getElementById("cardUnidadeCritica").textContent = unidadeCritica;
+
+    // mês mais crítico
+    let mesCritico = "–";
+    let maxMes = -1;
+    Object.entries(serie).forEach(([mes, val]) => {
+      if (val > maxMes) {
+        maxMes = val;
+        mesCritico = mes.padStart(2, "0") + ` (${val})`;
+      }
+    });
+    document.getElementById("cardMesCritico").textContent = mesCritico;
+
+    // 2) Gráfico
+    const mesesLabel = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+    const valores = mesesLabel.map((_, i) => {
+      const key = String(i+1).padStart(2,"0");
+      return serie[key] || 0;
+    });
+
+    const ctx = document.getElementById('chartMeses').getContext('2d');
+    if (chartMeses) chartMeses.destroy();
+    chartMeses = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: mesesLabel,
+        datasets: [{
+          label: 'Ocorrências por mês',
+          data: valores,
+          tension: 0.25
+        }]
+      },
+      options: {
+        scales: {
+          x: { ticks: { color: "#9ca3af" } },
+          y: { ticks: { color: "#9ca3af" } }
+        },
+        plugins: {
+          legend: {
+            labels: { color: "#e5e7eb" }
+          }
+        }
+      }
+    });
+
+    // 3) Ranking tabela
+    const tbody = document.querySelector("#tabelaRanking tbody");
+    tbody.innerHTML = "";
+    let pos = 1;
+    Object.entries(ranking).forEach(([u, val]) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${pos}</td>
+        <td>${u}</td>
+        <td>${val}</td>
+      `;
+      tbody.appendChild(tr);
+      pos++;
+    });
+
+    // 4) Heatmap tabela
+    const tabelaHeat = document.getElementById("tabelaHeatmap");
+    tabelaHeat.innerHTML = "";
+
+    const unidades = Object.keys(heatmap).sort();
+    const todosCrimesSet = new Set();
+    unidades.forEach(u => {
+      const crimesU = heatmap[u] || {};
+      Object.keys(crimesU).forEach(c => todosCrimesSet.add(c));
+    });
+    const crimes = Array.from(todosCrimesSet).sort();
+
+    if (!unidades.length || !crimes.length) {
+      tabelaHeat.innerHTML = "<tr><td>Sem dados suficientes para montar o mapa de calor.</td></tr>";
+      return;
+    }
+
+    // Descobrir máximo para escalar as cores
+    let maxValor = 0;
+    unidades.forEach(u => {
+      crimes.forEach(c => {
+        const val = (heatmap[u] && heatmap[u][c]) ? heatmap[u][c] : 0;
+        if (val > maxValor) maxValor = val;
+      });
+    });
+
+    // Cabeçalho
+    const thead = document.createElement("thead");
+    const trHead = document.createElement("tr");
+    trHead.innerHTML = "<th>Unidade</th>" + crimes.map(c => `<th>${c}</th>`).join("");
+    thead.appendChild(trHead);
+    tabelaHeat.appendChild(thead);
+
+    // Corpo
+    const tbodyHeat = document.createElement("tbody");
+    unidades.forEach(u => {
+      const tr = document.createElement("tr");
+      const tdU = document.createElement("td");
+      tdU.textContent = u;
+      tr.appendChild(tdU);
+
+      crimes.forEach(c => {
+        const val = (heatmap[u] && heatmap[u][c]) ? heatmap[u][c] : 0;
+        const td = document.createElement("td");
+        const span = document.createElement("span");
+        span.className = "heatmap-cell";
+        span.textContent = val;
+        span.style.backgroundColor = corHeatmap(val, maxValor);
+        td.appendChild(span);
+        tr.appendChild(td);
+      });
+
+      tbodyHeat.appendChild(tr);
+    });
+    tabelaHeat.appendChild(tbodyHeat);
+  }
+
+  async function carregar() {
+    const ano = document.getElementById("ano").value;
+    const unidade = document.getElementById("unidade").value;
+    const crime = document.getElementById("crime").value;
+
+    const params = new URLSearchParams();
+    params.append("ano", ano);
+    if (unidade) params.append("unidade", unidade);
+    if (crime) params.append("crime", crime);
+
+    const resp = await fetch(`/api/serie_anual?${params.toString()}`);
+    const data = await resp.json();
+
+    if (data.erro) {
+      alert(data.erro);
+      return;
+    }
+
+    atualizarDashboard(data);
+  }
+
+  document.getElementById("filtro").addEventListener("submit", (e) => {
+    e.preventDefault();
+    carregar();
+  });
+
+  // Carrega ano padrão ao abrir
+  carregar();
+</script>
+</body>
+</html>
+{% endblock %}

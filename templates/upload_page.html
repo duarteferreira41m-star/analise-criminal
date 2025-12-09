@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Upload de Planilha – Crime Insights AI{% endblock %}
+
+{% block content %}
+
+<h1 style="font-size:24px; margin-bottom:12px;">⬆️ Upload de Planilhas de Criminalidade</h1>
+
+<p style="color:#cbd5e1; max-width:760px; line-height:1.6; margin-bottom:20px;">
+  Aqui você pode enviar as planilhas oficiais de criminalidade do 10º Batalhão.
+  O sistema processará automaticamente os dados de todas as unidades (1ª a 6ª CIA e FT).
+</p>
+
+<h3 style="margin-bottom:10px;">📝 Formato obrigatório da planilha</h3>
+
+<ul style="font-size:15px; color:#e2e8f0; line-height:1.6; margin-bottom:20px;">
+  <li>📅 <strong>Data</strong> – formato YYYY-MM-DD</li>
+  <li>🏛️ <strong>Unidade</strong> – 1ª CIA, 2ª CIA, 3ª CIA, 4ª CIA, 5ª CIA, 6ª CIA, FT</li>
+  <li>🚨 <strong>Tipos de crime</strong> – cada coluna individual:
+    Roubo outros, Roubo de veículo, Furto outros, Furto de veículo, Latrocínio, Homicídio,
+    Roubo a carga, Roubo a banco, Suicídio
+  </li>
+</ul>
+
+<hr style="border-color:#1e293b; margin:20px 0;">
+
+<h3 style="margin-bottom:10px;">📤 Enviar arquivo Excel (.xlsx)</h3>
+
+<form action="/upload" method="POST" enctype="multipart/form-data"
+      style="background:#1e293b; padding:20px; border-radius:8px; max-width:460px;">
+  
+  <label style="color:#cbd5e1; font-size:14px;">Selecione o arquivo:</label><br><br>
+  <input type="file" name="file" accept=".xlsx" required
+         style="background:#0f172a; border:1px solid #475569; color:#e2e8f0; padding:8px; border-radius:6px; width:100%;">
+
+  <br><br>
+
+  <button type="submit"
+          style="background:#3b82f6; color:white; padding:10px 16px; border:none;
+                 border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer;">
+    Enviar Planilha
+  </button>
+</form>
+
+<hr style="border-color:#1e293b; margin:24px 0;">
+
+<p style="color:#94a3b8; font-size:13px;">
+  Após enviar, os dados ficam imediatamente disponíveis para análise no dashboard e no agente de IA.
+</p>
+
+{% endblock %}
