@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Agente IA – Crime Insights AI{% endblock %}
+{% block title %}Agente IA – Analise Criminal AI{% endblock %}
 
 {% block content %}
 
@@ -260,7 +260,7 @@
   <div class="chat-panel">
     <div class="chat-header">
       <div class="chat-header-main">
-        <span>Crime Insights AI – Analista Criminal Virtual</span>
+        <span>Analise Criminal AI – Analista Criminal Virtual</span>
         <span>Responde com base na base de dados do 10º BC</span>
       </div>
       <span class="chat-badge">Modo Chat · Estatísticas · Projeções</span>
@@ -270,7 +270,7 @@
       <!-- Mensagem inicial do sistema -->
       <div class="msg-row assistant">
         <div class="msg-bubble assistant">
-Olá! Sou o agente de análise criminal do Crime Insights AI. 👮‍♂️📊
+Olá! Sou o agente de análise criminal do Analise Criminal AI. 👮‍♂️📊
 
 Informe o mês/ano nos filtros ao lado e faça perguntas como:
 - "Resumo de janeiro de 2025 para o batalhão"
@@ -306,8 +306,21 @@ Sempre que possível, farei comparações com o mesmo mês do ano anterior e com
 
     <div class="filters-grid">
       <label>
-        Mês (1–12)
-        <input type="number" id="mes" min="1" max="12" value="1">
+        Mês (JAN–DEZ)
+        <select id="mes">
+          <option value="JAN" selected>JAN</option>
+          <option value="FEV">FEV</option>
+          <option value="MAR">MAR</option>
+          <option value="ABR">ABR</option>
+          <option value="MAI">MAI</option>
+          <option value="JUN">JUN</option>
+          <option value="JUL">JUL</option>
+          <option value="AGO">AGO</option>
+          <option value="SET">SET</option>
+          <option value="OUT">OUT</option>
+          <option value="NOV">NOV</option>
+          <option value="DEZ">DEZ</option>
+        </select>
       </label>
       <label>
         Ano (YYYY)
