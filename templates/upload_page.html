@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Upload de Planilha – Crime Insights AI{% endblock %}
+
+{% block content %}
+
+<h1 style="font-size:24px; margin-bottom:12px;">⬆️ Upload de Planilhas de Criminalidade</h1>
+
+<p style="color:#cbd5e1; max-width:760px; line-height:1.6; margin-bottom:20px;">
+  Envie aqui as planilhas oficiais de criminalidade.  
+  Os valores presentes na planilha devem ser <strong>acumulados até a data escolhida</strong>.  
+  O sistema automaticamente calculará apenas os valores novos para aquele dia (diferença entre o acumulado e o que já existe no banco).
+</p>
+
+<div style="background:#1e293b; padding:22px; border-radius:12px; max-width:520px; border:1px solid #334155;">
+
+  <h3 style="margin-bottom:14px; color:#f8fafc;">📅 Informações necessárias</h3>
+
+  <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+
+    <!-- Campo para Data de Referência -->
+    <label style="color:#e2e8f0; font-size:14px;">
+      Data de referência da planilha:
+    </label>
+    <input type="date" name="data_ref" required
+           style="width:100%; padding:8px; margin-top:6px; margin-bottom:18px;
+                  background:#0f172a; border:1px solid #475569; color:white; border-radius:6px;">
+
+    <!-- Upload do arquivo Excel -->
+    <label style="color:#e2e8f0; font-size:14px;">
+      Selecione o arquivo Excel (.xlsx):
+    </label>
+    <input type="file" name="file" accept=".xlsx" required
+           style="width:100%; padding:8px; margin-top:6px; margin-bottom:18px;
+                  background:#0f172a; border:1px solid #475569; color:white; border-radius:6px;">
+
+    <button type="submit"
+            style="background:#3b82f6; color:white; padding:12px 16px; border:none;
+                   border-radius:6px; font-size:15px; font-weight:bold; cursor:pointer; width:100%;">
+      Enviar Planilha
+    </button>
+  </form>
+</div>
+
+<!-- Caixa de resultado -->
+<div id="resultado" 
+     style="margin-top:20px; padding:16px; border-radius:8px; display:none;
+            background:#0f172a; border:1px solid #334155; color:#e2e8f0;">
+</div>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = new FormData(form);
+    const resultado = document.getElementById("resultado");
+
+    resultado.style.display = "block";
+    resultado.textContent = "⏳ Processando upload...";
+
+    try {
+        const resp = await fetch("/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await resp.json();
+
+        if (data.erro) {
+            resultado.style.color = "#f87171";
+            resultado.textContent = "❌ Erro: " + data.erro;
+            return;
+        }
+
+        resultado.style.color = "#4ade80";
+        resultado.textContent =
+            "✅ Upload realizado com sucesso!\n" +
+            "Registros novos inseridos: " + data.importado;
+
+    } catch (err) {
+        resultado.style.color = "#f87171";
+        resultado.textContent = "❌ Erro interno ao enviar a planilha.";
+    }
+});
+</script>
+
+<hr style="border-color:#1e293b; margin:32px 0;">
+
+<h2 style="font-size:18px; margin-bottom:10px;">📌 Instruções importantes</h2>
+
+<ul style="color:#e2e8f0; line-height:1.6; font-size:14px;">
+  <li>✔️ A planilha deve estar no formato oficial do 10º BC (tabelas por crime).</li>
+  <li>✔️ Os valores devem ser <strong>acumulados por mês</strong>.</li>
+  <li>✔️ O sistema calculará apenas a <strong>diferença diária</strong> e registrará corretamente.</li>
+  <li>✔️ É seguro reenviar a mesma planilha: se não houver novos dados, nada será inserido.</li>
+</ul>
+
+{% endblock %}

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Analise Criminal AI{% endblock %}</title>
+
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-header: #020617;
+      --bg-card: #020617;
+      --border-soft: #1f2937;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top left, #1e293b 0, #020617 40%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      animation: fadeInBody 0.6s ease-out;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HEADER / NAV */
+    header {
+      background: var(--bg-header);
+      padding: 14px 36px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background-color: rgba(2, 6, 23, 0.92);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary);
+      animation: pulseLogo 2.2s infinite ease-out;
+    }
+
+    @keyframes pulseLogo {
+      0%   { box-shadow: 0 0 0 0 rgba(59,130,246,0.4); }
+      70%  { box-shadow: 0 0 0 10px rgba(59,130,246,0); }
+      100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title span:first-child {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .brand-title span:last-child {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+    }
+
+    .nav-links li a {
+      position: relative;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 4px 0;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-links li a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .nav-links li a:hover {
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .nav-links li a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links li a.active {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .nav-links li a.active::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #111827;
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid #1f2937;
+    }
+
+    .btn-nav {
+      background: transparent;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 6px 12px;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-nav.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-nav:hover {
+      background: #1f2937;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.8);
+    }
+
+    .btn-nav.primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 10px 24px rgba(37,99,235,0.45);
+    }
+
+    /* HAMBURGER (para mobile) */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-toggle span {
+      width: 20px;
+      height: 2px;
+      background: var(--text-main);
+      border-radius: 999px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    @media (max-width: 800px) {
+      nav {
+        display: none;
+      }
+
+      header {
+        padding: 12px 16px;
+      }
+
+      .nav-toggle {
+        display: flex;
+      }
+
+      .nav-open nav {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 54px;
+        right: 0;
+        background: rgba(2,6,23,0.98);
+        padding: 12px 16px;
+        border-left: 1px solid var(--border-soft);
+        border-bottom: 1px solid var(--border-soft);
+        gap: 14px;
+        width: 100%;
+      }
+
+      .nav-open .nav-links {
+        flex-direction: column;
+      }
+
+      .nav-open .nav-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    /* CONTEÚDO PRINCIPAL ENVOLVIDO EM .container */
+    .container {
+      padding: 40px 24px 32px;
+      max-width: 960px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding: 16px 0 18px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      border-top: 1px solid #020617;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header id="mainHeader">
+  <div class="brand">
+    <div class="brand-logo">10</div>
+    <div class="brand-title">
+      <span>Analise Criminal AI</span>
+      <span>Análise Criminal • 10º BC</span>
+    </div>
+  </div>
+
+  <div class="nav-toggle" id="navToggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <nav>
+    <ul class="nav-links">
+      <li><a href="/" class="{% if active_page == 'home' %}active{% endif %}">Início</a></li>
+      <li><a href="/dashboard" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+      <li><a href="/upload_page" class="{% if active_page == 'upload' %}active{% endif %}">Upload</a></li>
+      <li><a href="/relatorios" class="{% if active_page == 'relatorios' %}active{% endif %}">Relatórios</a></li>
+      <li><a href="/agente" class="{% if active_page == 'ia' %}active{% endif %}">Agente IA</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="pill">10º Batalhão de Caçadores</span>
+      <a href="/auth/login" class="btn-nav primary">Entrar</a>
+    </div>
+  </nav>
+</header>
+
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+
+<footer>
+  Analise Criminal AI – 10º Batalhão de Caçadores • 2025
+</footer>
+
+<script>
+  // Toggle do menu em telas pequenas
+  const header = document.getElementById("mainHeader");
+  const toggle = document.getElementById("navToggle");
+
+  toggle.addEventListener("click", () => {
+    header.classList.toggle("nav-open");
+  });
+</script>
+
+</body>
+</html>

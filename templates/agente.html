@@ -1,0 +1,568 @@
+{% extends "base.html" %}
+{% block title %}Agente IA – Analise Criminal AI{% endblock %}
+
+{% block content %}
+
+<style>
+  .chat-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .chat-wrapper {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .chat-panel {
+    background: #020617;
+    border-radius: 12px;
+    border: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    height: 520px;
+  }
+
+  .chat-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chat-header-main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-header-main span:first-child {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .chat-header-main span:last-child {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  .chat-badge {
+    background: #111827;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #e5e7eb;
+    border: 1px solid #1f2937;
+  }
+
+  .chat-body {
+    flex: 1;
+    padding: 12px 16px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+
+  .chat-footer {
+    border-top: 1px solid #1e293b;
+    padding: 10px 12px;
+    background: #020617;
+  }
+
+  .msg-row {
+    margin-bottom: 12px;
+    display: flex;
+  }
+
+  .msg-row.user {
+    justify-content: flex-end;
+  }
+
+  .msg-row.assistant {
+    justify-content: flex-start;
+  }
+
+  .msg-bubble {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .msg-bubble.user {
+    background: #1d4ed8;
+    color: white;
+    border-bottom-right-radius: 2px;
+  }
+
+  .msg-bubble.assistant {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-bottom-left-radius: 2px;
+    color: #e5e7eb;
+  }
+
+  .chat-input-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .chat-textarea {
+    width: 100%;
+    background: #020617;
+    border-radius: 8px;
+    border: 1px solid #4b5563;
+    padding: 8px 10px;
+    color: #e5e7eb;
+    font-size: 14px;
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+  }
+
+  .chat-send-btn {
+    background: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chat-send-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .filters-panel {
+    background: #020617;
+    border-radius: 12px;
+    border: 1px solid #1e293b;
+    padding: 16px;
+    font-size: 14px;
+  }
+
+  .filters-panel h2 {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .filters-panel p {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .filters-grid label {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  .filters-grid input,
+  .filters-grid select {
+    margin-top: 4px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #4b5563;
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 13px;
+  }
+
+  .filters-hint {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+
+  .quick-questions {
+    margin-top: 10px;
+  }
+
+  .quick-questions button {
+    font-size: 12px;
+    background: #111827;
+    color: #e5e7eb;
+    border-radius: 999px;
+    border: 1px solid #1f2937;
+    padding: 4px 10px;
+    margin: 2px;
+    cursor: pointer;
+  }
+
+  .quick-questions button:hover {
+    background: #1f2937;
+  }
+
+  /* Cards de resumo */
+  #resumoCards {
+    margin-top: 24px;
+  }
+
+  .resumo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .resumo-card {
+    flex: 1;
+    min-width: 200px;
+    background: #020617;
+    border-radius: 10px;
+    border: 1px solid #1e293b;
+    padding: 10px 12px;
+  }
+
+  .resumo-label {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 2px;
+  }
+
+  .resumo-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e5e7eb;
+  }
+
+  .resumo-info {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+</style>
+
+<h1 style="font-size:24px; margin-bottom:16px;">🧠 Agente IA – Chat de Análise Criminal</h1>
+
+<div class="chat-wrapper">
+
+  <!-- Painel de chat -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="chat-header-main">
+        <span>Analise Criminal AI – Analista Criminal Virtual</span>
+        <span>Responde com base na base de dados do 10º BC</span>
+      </div>
+      <span class="chat-badge">Modo Chat · Estatísticas · Projeções</span>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <!-- Mensagem inicial do sistema -->
+      <div class="msg-row assistant">
+        <div class="msg-bubble assistant">
+Olá! Sou o agente de análise criminal do Analise Criminal AI. 👮‍♂️📊
+
+Informe o mês/ano nos filtros ao lado e faça perguntas como:
+- "Resumo de janeiro de 2025 para o batalhão"
+- "Situação da 3ª CIA em março"
+- "Tendência de homicídios em 2025"
+
+Sempre que possível, farei comparações com o mesmo mês do ano anterior e com o mês anterior do ano vigente.
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-footer">
+      <form id="chatForm" class="chat-input-row">
+        <textarea id="pergunta" class="chat-textarea" placeholder="Digite sua pergunta para o agente..."
+                  rows="2"></textarea>
+        <button type="submit" class="chat-send-btn" id="btnEnviar">
+          <span>Enviar</span> ➤
+        </button>
+      </form>
+      <p style="font-size:11px; color:#6b7280; margin-top:4px;">
+        Enter = enviar · Shift+Enter = nova linha
+      </p>
+    </div>
+  </div>
+
+  <!-- Painel de filtros e dicas -->
+  <aside class="filters-panel">
+    <h2>Filtros de contexto</h2>
+    <p>
+      O agente sempre responde baseado no <strong>mês/ano</strong> selecionado aqui. 
+      Isso é essencial para comparações com o ano anterior e projeções.
+    </p>
+
+    <div class="filters-grid">
+      <label>
+        Mês (JAN–DEZ)
+        <select id="mes">
+          <option value="JAN" selected>JAN</option>
+          <option value="FEV">FEV</option>
+          <option value="MAR">MAR</option>
+          <option value="ABR">ABR</option>
+          <option value="MAI">MAI</option>
+          <option value="JUN">JUN</option>
+          <option value="JUL">JUL</option>
+          <option value="AGO">AGO</option>
+          <option value="SET">SET</option>
+          <option value="OUT">OUT</option>
+          <option value="NOV">NOV</option>
+          <option value="DEZ">DEZ</option>
+        </select>
+      </label>
+      <label>
+        Ano (YYYY)
+        <input type="number" id="ano" min="2000" value="2025">
+      </label>
+      <label>
+        Unidade (opcional)
+        <select id="unidade">
+          <option value="">Todas</option>
+          <option value="1ª CIA">1ª CIA</option>
+          <option value="2ª CIA">2ª CIA</option>
+          <option value="3ª CIA">3ª CIA</option>
+          <option value="4ª CIA">4ª CIA</option>
+          <option value="5ª CIA">5ª CIA</option>
+          <option value="6ª CIA">6ª CIA</option>
+          <option value="FT">FT</option>
+        </select>
+      </label>
+      <label>
+        Tipo de crime (opcional)
+        <select id="crime">
+          <option value="">Todos</option>
+          <option value="Roubo outros">Roubo outros</option>
+          <option value="Roubo de veículo">Roubo de veículo</option>
+          <option value="Furto outros">Furto outros</option>
+          <option value="Furto de veículo">Furto de veículo</option>
+          <option value="Latrocínio">Latrocínio</option>
+          <option value="Homicídio">Homicídio</option>
+          <option value="Roubo a carga">Roubo a carga</option>
+          <option value="Roubo a banco">Roubo a banco</option>
+          <option value="Suicídio">Suicídio</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="filters-hint">
+      Dica: selecione mês/ano com dados já carregados (via upload) para habilitar comparações.
+    </p>
+
+    <div class="quick-questions">
+      <p style="font-size:12px; color:#9ca3af; margin-bottom:4px;">Perguntas rápidas:</p>
+      <button type="button" data-q="Faça um resumo geral do batalhão nesse período.">
+        Resumo geral
+      </button>
+      <button type="button" data-q="Qual unidade está mais crítica nesse período?">
+        Unidade crítica
+      </button>
+      <button type="button" data-q="Quais crimes mais cresceram em relação ao ano anterior?">
+        Crimes em alta
+      </button>
+      <button type="button" data-q="Faça uma projeção para o total de ocorrências no ano.">
+        Projeção anual
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- CARDS DE RESUMO ABAIXO DO CHAT -->
+<div id="resumoCards" style="display:none; margin-top:24px;">
+  <h2 style="font-size:18px; margin-bottom:10px;">Resumo rápido do período</h2>
+  <div class="resumo-grid">
+    <div class="resumo-card">
+      <div class="resumo-label">Total de ocorrências no mês</div>
+      <div class="resumo-value" id="cardTotalMes">–</div>
+      <div class="resumo-info" id="cardTotalMesInfo"></div>
+    </div>
+
+    <div class="resumo-card">
+      <div class="resumo-label">Unidade mais crítica</div>
+      <div class="resumo-value" id="cardUnidadeCritica">–</div>
+      <div class="resumo-info" id="cardUnidadeCriticaInfo"></div>
+    </div>
+
+    <div class="resumo-card">
+      <div class="resumo-label">Variação vs mesmo mês do ano anterior</div>
+      <div class="resumo-value" id="cardVarAno">–</div>
+      <div class="resumo-info" id="cardVarAnoInfo"></div>
+    </div>
+
+    <div class="resumo-card">
+      <div class="resumo-label">Projeção para o ano</div>
+      <div class="resumo-value" id="cardProjAno">–</div>
+      <div class="resumo-info" id="cardProjAnoInfo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const chatBody = document.getElementById("chatBody");
+  const chatForm = document.getElementById("chatForm");
+  const perguntaInput = document.getElementById("pergunta");
+  const btnEnviar = document.getElementById("btnEnviar");
+
+  function addMessage(texto, author) {
+    const row = document.createElement("div");
+    row.classList.add("msg-row", author);
+
+    const bubble = document.createElement("div");
+    bubble.classList.add("msg-bubble", author);
+    bubble.innerText = texto;
+
+    row.appendChild(bubble);
+    chatBody.appendChild(row);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function atualizarCards(stats) {
+    const resumoDiv = document.getElementById("resumoCards");
+
+    if (!stats) {
+      resumoDiv.style.display = "none";
+      return;
+    }
+
+    resumoDiv.style.display = "block";
+
+    // Total no mês
+    document.getElementById("cardTotalMes").textContent = stats.total ?? "–";
+    const mes = stats.month;
+    const ano = stats.year;
+    document.getElementById("cardTotalMesInfo").textContent =
+      mes && ano ? `Período analisado: ${String(mes).padStart(2,"0")}/${ano}` : "";
+
+    // Unidade mais crítica
+    const porUnidade = stats.por_unidade || {};
+    if (Object.keys(porUnidade).length > 0) {
+      const [unCritica, val] = Object.entries(porUnidade).sort((a,b) => b[1]-a[1])[0];
+      document.getElementById("cardUnidadeCritica").textContent =
+        `${unCritica} (${val} ocorrências)`;
+      document.getElementById("cardUnidadeCriticaInfo").textContent =
+        "Base nas ocorrências registradas no mês.";
+    } else {
+      document.getElementById("cardUnidadeCritica").textContent = "Sem dados";
+      document.getElementById("cardUnidadeCriticaInfo").textContent = "";
+    }
+
+    // Variação vs ano anterior
+    const varAno = stats.ano_anterior;
+    if (varAno) {
+      const abs = varAno.variacao_absoluta;
+      const dir = abs > 0 ? "↑ aumento" : abs < 0 ? "↓ redução" : "→ estabilidade";
+      document.getElementById("cardVarAno").textContent =
+        `${dir} de ${Math.abs(abs)} ocorrências`;
+      document.getElementById("cardVarAnoInfo").textContent =
+        `Total ${varAno.year}: ${varAno.total} · ${varAno.variacao_percentual}%`;
+    } else {
+      document.getElementById("cardVarAno").textContent = "Sem dados do ano anterior";
+      document.getElementById("cardVarAnoInfo").textContent =
+        "Faça upload do mesmo mês do ano anterior para habilitar essa comparação.";
+    }
+
+    // Projeção anual
+    const proj = stats.projecao_ano;
+    if (proj) {
+      document.getElementById("cardProjAno").textContent =
+        `${proj.projecao_total_ano} ocorrências (estimado)`;
+      document.getElementById("cardProjAnoInfo").textContent =
+        `Base em ${proj.meses_considerados} meses · média ${proj.media_mensal} por mês.`;
+    } else {
+      document.getElementById("cardProjAno").textContent = "Projeção não disponível";
+      document.getElementById("cardProjAnoInfo").textContent =
+        "É necessário ter pelo menos um mês com dados no ano.";
+    }
+  }
+
+  async function enviarPergunta(e) {
+    e.preventDefault();
+
+    const pergunta = perguntaInput.value.trim();
+    if (!pergunta) return;
+
+    const mes = document.getElementById("mes").value;
+    const ano = document.getElementById("ano").value;
+    const unidade = document.getElementById("unidade").value;
+    const crime = document.getElementById("crime").value;
+
+    // Mostra pergunta do usuário
+    addMessage(pergunta, "user");
+    perguntaInput.value = "";
+
+    // Mensagem de processamento
+    const loadingRow = document.createElement("div");
+    loadingRow.classList.add("msg-row", "assistant");
+    const loadingBubble = document.createElement("div");
+    loadingBubble.classList.add("msg-bubble", "assistant");
+    loadingBubble.innerText = `Analisando dados para ${mes}/${ano}…`;
+    loadingRow.appendChild(loadingBubble);
+    chatBody.appendChild(loadingRow);
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    btnEnviar.disabled = true;
+
+    try {
+      const resp = await fetch("/perguntar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pergunta,
+          mes,
+          ano,
+          unidade: unidade || null,
+          crime: crime || null
+        })
+      });
+
+      const data = await resp.json();
+
+      if (data.erro) {
+        loadingBubble.innerText = `⚠️ ${data.erro}`;
+        atualizarCards(null);
+        return;
+      }
+
+      loadingBubble.innerText = data.resposta || "Não foi possível obter uma resposta da IA.";
+      atualizarCards(data.stats || null);
+    } catch (err) {
+      loadingBubble.innerText = "Erro ao consultar o agente de IA. Verifique o servidor.";
+      atualizarCards(null);
+    } finally {
+      btnEnviar.disabled = false;
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+  }
+
+  chatForm.addEventListener("submit", enviarPergunta);
+
+  // Enter = enviar, Shift+Enter = nova linha
+  perguntaInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      chatForm.dispatchEvent(new Event("submit"));
+    }
+  });
+
+  // Perguntas rápidas
+  document.querySelectorAll(".quick-questions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const q = btn.getAttribute("data-q");
+      perguntaInput.value = q;
+      perguntaInput.focus();
+    });
+  });
+</script>
+
+{% endblock %}
